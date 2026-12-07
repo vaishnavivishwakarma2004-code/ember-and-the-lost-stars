@@ -1,5 +1,5 @@
-const CACHE_NAME = 'ember-lost-stars-v5';
-const ASSETS = ['./', './index.html', './style.css?v=4', './game.js?v=4',
+const CACHE_NAME = 'ember-lost-stars-v6';
+const ASSETS = ['./', './index.html', './style.css?v=5', './game.js?v=5',
   './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {

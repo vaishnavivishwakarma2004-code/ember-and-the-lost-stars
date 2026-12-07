@@ -21,6 +21,21 @@ rotateBtn.addEventListener('click',async()=>{
     if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
   }
 });
+const fullscreenBtn=document.querySelector('#fullscreenBtn');
+if(document.documentElement.requestFullscreen)fullscreenBtn.hidden=false;
+fullscreenBtn.addEventListener('click',async()=>{
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else{
+      await document.documentElement.requestFullscreen();
+      if(screen.orientation?.lock&&window.matchMedia('(pointer:coarse)').matches)
+        await screen.orientation.lock('landscape').catch(()=>{});
+    }
+  }catch{}
+});
+document.addEventListener('fullscreenchange',()=>{
+  fullscreenBtn.textContent=document.fullscreenElement?'⛶ Exit fullscreen':'⛶ Fullscreen';
+});
 let player={x:72,y:310,vx:0,vy:0,w:24,h:35,onGround:false,light:true,energy:100,hearts:3,invuln:0,facing:1,frags:0,checkpoint:72};
 let solid=[],hidden=[],decor=[],moving=[],spikes=[];
 const levels=[
