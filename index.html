@@ -4,13 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101a37">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Ember & the Lost Stars</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
+  <div id="rotatePrompt" class="rotate-prompt" role="dialog" aria-label="Rotate phone to play">
+    <div class="rotate-card"><div class="rotate-icon" aria-hidden="true">↻</div><h2>Turn your phone sideways</h2><p>Ember &amp; the Lost Stars plays in landscape. Rotate your phone to start the adventure.</p><button id="rotateBtn" type="button" hidden>Open in landscape</button><small>If it stays vertical, turn off Portrait Orientation Lock on your phone.</small></div>
+  </div>
   <main class="shell">
     <div class="topbar"><div class="brand"><span class="star">✦</span> EMBER <span class="muted">& THE LOST STARS</span></div><div class="top-actions"><button id="installBtn" type="button" hidden>↓ Install</button><button id="levelsBtn" title="Choose a level">▦ Levels</button><button id="soundBtn" title="Toggle sound">♪ Sound on</button><button id="helpBtn" title="Controls">? Controls</button></div></div>
     <div class="game-frame">
@@ -50,6 +55,6 @@
     </div>
     <div class="below"><div><span class="key">A</span><span class="key">D</span> Move <span class="gap"></span><span class="key wide">SPACE</span> Jump <span class="gap"></span><span class="key">F</span> Lantern</div><div class="objective">✧ Clear eight levels and restore the stars.</div></div>
   </main>
-  <script src="game.js?v=3"></script>
+  <script src="game.js?v=4"></script>
 </body>
 </html>

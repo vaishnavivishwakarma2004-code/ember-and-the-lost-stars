@@ -81,3 +81,24 @@
   .level-map .level-card .level-number{font-size:29px;top:18px}
   .level-map .level-card .level-rating{font-size:12px;bottom:10px}
 }
+
+.rotate-prompt{display:none}
+@media (orientation:portrait) and (pointer:coarse){
+  .rotate-prompt{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 20%,#293b65,#0b1027 70%);text-align:center}
+  .rotate-card{max-width:340px;color:#f7eddb}
+  .rotate-icon{font-size:84px;line-height:1;color:#ffcf86;text-shadow:0 0 30px #ffbd69}
+  .rotate-card h2{font:600 32px Georgia,serif;margin:16px 0 10px}
+  .rotate-card p{font-size:15px;line-height:1.5;color:#d5deef}
+  .rotate-card button{margin:18px 0;padding:13px 20px;border:0;border-radius:10px;background:#f2bc73;color:#18213a;font:700 15px system-ui}
+  .rotate-card small{display:block;color:#aebad4;font-size:12px;line-height:1.4;margin-top:18px}
+}
+@media (orientation:landscape) and (pointer:coarse) and (max-height:600px){
+  body{width:100vw;height:100dvh;min-height:0;overflow:hidden;display:block;padding:0}
+  .shell{width:100%;height:100%;display:flex;flex-direction:column}
+  .topbar{flex:none;height:40px;padding:0 10px}
+  .game-frame{flex:1;min-height:0;border-radius:0}
+  canvas{width:100%;height:100%;aspect-ratio:auto;object-fit:fill}
+  .below{display:none}
+  .touch-controls{bottom:9px;left:12px;right:12px}
+  .touch-controls button{width:52px;height:52px;font-size:27px}
+}

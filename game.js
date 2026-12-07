@@ -14,6 +14,13 @@ try{localStorage.setItem(ratingsKey,JSON.stringify(bestRatings))}catch{}
 const W=960,H=540;let worldW=1260,keys={},state='title',camera=0,last=0,time=0,levelElapsed=0,levelHits=0,shake=0,sound=true,particles=[],enemies=[],fragments=[],levelIndex=0,level;
 function portraitGame(){return window.matchMedia('(max-width:700px) and (orientation:portrait)').matches}
 function visibleWorldWidth(){return portraitGame()?Math.min(W,H*canvas.clientWidth/Math.max(1,canvas.clientHeight)):W}
+const rotateBtn=document.querySelector('#rotateBtn');
+if(document.documentElement.requestFullscreen&&screen.orientation?.lock)rotateBtn.hidden=false;
+rotateBtn.addEventListener('click',async()=>{
+  try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}catch{
+    if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  }
+});
 let player={x:72,y:310,vx:0,vy:0,w:24,h:35,onGround:false,light:true,energy:100,hearts:3,invuln:0,facing:1,frags:0,checkpoint:72};
 let solid=[],hidden=[],decor=[],moving=[],spikes=[];
 const levels=[
