@@ -84,7 +84,7 @@ function renderLevelCards(){
 }
 function showTitle(){state='title';keys={};document.body.classList.remove('is-playing');overlay.classList.remove('hidden');levelMenu.classList.add('hidden');resultScreen.classList.add('hidden');document.querySelector('.objective').textContent='✧ Follow the star trail across eight islands.'}
 function showLevelMenu(){state='menu';keys={};document.body.classList.remove('is-playing');overlay.classList.add('hidden');resultScreen.classList.add('hidden');levelMenu.classList.remove('hidden');renderLevelCards();const map=document.querySelector('#levelMap');map.scrollTop=map.scrollHeight;requestAnimationFrame(()=>{if(state==='menu')map.scrollTop=map.scrollHeight});document.querySelector('.objective').textContent='✧ Scroll upward to discover more levels.'}
-function startSelectedLevel(i){if(i>completedLevels||i<0||i>=levels.length)return;player={x:72,y:310,vx:0,vy:0,w:24,h:35,onGround:false,light:true,energy:100,hearts:3,invuln:0,facing:1,frags:i,checkpoint:72};loadLevel(i);state='play';document.body.classList.add('is-playing');overlay.classList.add('hidden');levelMenu.classList.add('hidden');resultScreen.classList.add('hidden')}
+function startSelectedLevel(i){if(i>completedLevels||i<0||i>=levels.length)return;startMusic();player={x:72,y:310,vx:0,vy:0,w:24,h:35,onGround:false,light:true,energy:100,hearts:3,invuln:0,facing:1,frags:i,checkpoint:72};loadLevel(i);state='play';document.body.classList.add('is-playing');overlay.classList.add('hidden');levelMenu.classList.add('hidden');resultScreen.classList.add('hidden')}
 function reset(){startSelectedLevel(levelIndex)}
 function nextLevel(){startSelectedLevel(levelIndex+1)}
 function showResult(won,rating=0){
@@ -109,6 +109,15 @@ function completeLevel(){
 }
 function end(win){if(win){completeLevel();return}showResult(false);playTone(190,.25)}
 let audioContext;
+const music=document.querySelector('#music');
+const soundBtn=document.querySelector('#soundBtn');
+music.volume=.55;
+function updateSoundButton(){soundBtn.textContent=sound?'♪ Sound on':'♪ Sound off';soundBtn.setAttribute('aria-pressed',String(sound))}
+function startMusic(){
+  if(!sound)return;
+  const attempt=music.play();
+  if(attempt?.catch)attempt.catch(()=>{if(!music.paused)return;sound=false;updateSoundButton()});
+}
 function unlockAudio(){
   if(!sound)return;
   try{
@@ -203,11 +212,11 @@ installBtn.addEventListener('click',async()=>{if(!installPrompt)return;installPr
 window.addEventListener('appinstalled',()=>{installPrompt=null;installBtn.hidden=true});
 if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
 document.addEventListener('pointerdown',unlockAudio,{capture:true});
-playBtn.addEventListener('click',()=>{unlockAudio();showLevelMenu();playTone(520,.13)});
+playBtn.addEventListener('click',()=>{startMusic();unlockAudio();showLevelMenu();playTone(520,.13)});
 document.querySelector('#menuBack').addEventListener('click',showTitle);
 document.querySelector('#resultBack').addEventListener('click',showLevelMenu);
 document.querySelector('#resultNext').addEventListener('click',()=>state==='lose'?reset():levelIndex===levels.length-1?showLevelMenu():nextLevel());
-document.querySelector('#levelsBtn').addEventListener('click',showLevelMenu);
-document.querySelector('#soundBtn').addEventListener('click',e=>{sound=!sound;e.currentTarget.textContent=sound?'♪ Sound on':'♪ Sound off';e.currentTarget.setAttribute('aria-pressed',String(sound));if(sound){unlockAudio();playTone(660,.13)}});
+document.querySelector('#levelsBtn').addEventListener('click',()=>{startMusic();showLevelMenu()});
+soundBtn.addEventListener('click',()=>{sound=!sound;updateSoundButton();if(sound){startMusic();unlockAudio();playTone(660,.13)}else music.pause()});
 document.querySelector('#helpBtn').addEventListener('click',()=>alert(`Move: A / D or left / right arrows\nJump: Space, W or up arrow\nToggle lantern: F\nCollect one star fragment in each level, then reach its beacon. Clear all ${levels.length} levels to win.`));
 loadLevel(0);showTitle();requestAnimationFrame(loop);
