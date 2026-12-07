@@ -56,3 +56,29 @@
 .touch-controls button:active{background:#e7bd78;color:#17213a}
 @media(pointer:coarse){body.is-playing .touch-controls{display:flex}}
 @media(max-width:700px){.touch-controls{bottom:5px;left:7px;right:7px}.touch-move,.touch-actions{gap:5px}.touch-controls button{width:38px;height:38px;font-size:21px}}
+
+/* Portrait phones get a full-height game layout and controls sized for thumbs. */
+@media (max-width:700px) and (orientation:portrait){
+  body{min-height:100dvh;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom);align-items:stretch}
+  .shell{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:10px}
+  .topbar{height:auto;min-height:55px;flex-wrap:wrap;justify-content:center;gap:5px;padding:7px 0}
+  .brand{width:100%;text-align:center;font-size:12px;letter-spacing:1.2px;white-space:nowrap}
+  .brand .star{font-size:20px}
+  .top-actions{width:100%;justify-content:center;gap:6px}
+  .top-actions button{min-height:36px;font-size:12px;padding:6px 9px}
+  .game-frame{width:100%;flex:none}
+  canvas{aspect-ratio:1/1;height:auto}
+  .touch-controls{left:10px;right:10px;bottom:10px}
+  .touch-move,.touch-actions{gap:9px}
+  .touch-controls button{width:56px;height:56px;font-size:29px}
+  .below{justify-content:center;text-align:center;font-size:12px;padding:4px 0}
+  .below>div:first-child{display:none}
+  .overlay{padding:7%}
+  .panel{max-width:88%}
+  .panel h1{font-size:clamp(31px,8vw,43px)}
+  .panel p,.panel-hint{font-size:12px;line-height:1.35}
+  .primary{min-height:42px;font-size:13px;padding:9px 13px}
+  .level-map .level-card,.level-map .level-card[data-level="1"],.level-map .level-card[data-level="2"]{width:76px;height:76px}
+  .level-map .level-card .level-number{font-size:29px;top:18px}
+  .level-map .level-card .level-rating{font-size:12px;bottom:10px}
+}

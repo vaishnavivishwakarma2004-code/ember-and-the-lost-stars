@@ -84,7 +84,25 @@ function completeLevel(){
   playTone(620,.2);
 }
 function end(win){if(win){completeLevel();return}showResult(false);playTone(190,.25)}
-function tone(freq,duration=.08,type='sine',volume=.05){if(!sound)return;try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(freq,a.currentTime);g.gain.setValueAtTime(volume,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+duration);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+duration);setTimeout(()=>a.close(),duration*1000+80)}catch{}}
+let audioContext;
+function unlockAudio(){
+  if(!sound)return;
+  try{
+    audioContext??=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
+  }catch{}
+}
+function tone(freq,duration=.08,type='sine',volume=.05){
+  if(!sound)return;
+  unlockAudio();
+  if(!audioContext)return;
+  const a=audioContext,o=a.createOscillator(),g=a.createGain(),start=a.currentTime;
+  o.type=type;o.frequency.setValueAtTime(freq,start);
+  g.gain.setValueAtTime(.001,start);g.gain.exponentialRampToValueAtTime(volume,start+.012);
+  g.gain.exponentialRampToValueAtTime(.001,start+duration);
+  o.connect(g).connect(a.destination);o.start(start);o.stop(start+duration+.01);
+  o.onended=()=>{o.disconnect();g.disconnect()};
+}
 function playTone(freq,duration){tone(freq,duration,'sine',.07);setTimeout(()=>tone(freq*1.5,duration*.8,'sine',.04),90)}
 function collide(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
 function burst(x,y,color,count=13){for(let i=0;i<count;i++)particles.push({x,y,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,life:1,color,size:1+Math.random()*3})}
@@ -149,11 +167,12 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installProm
 installBtn.addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installBtn.hidden=true});
 window.addEventListener('appinstalled',()=>{installPrompt=null;installBtn.hidden=true});
 if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
-playBtn.addEventListener('click',showLevelMenu);
+document.addEventListener('pointerdown',unlockAudio,{capture:true});
+playBtn.addEventListener('click',()=>{unlockAudio();showLevelMenu();playTone(520,.13)});
 document.querySelector('#menuBack').addEventListener('click',showTitle);
 document.querySelector('#resultBack').addEventListener('click',showLevelMenu);
 document.querySelector('#resultNext').addEventListener('click',()=>state==='lose'?reset():levelIndex===levels.length-1?showLevelMenu():nextLevel());
 document.querySelector('#levelsBtn').addEventListener('click',showLevelMenu);
-document.querySelector('#soundBtn').addEventListener('click',e=>{sound=!sound;e.currentTarget.textContent=sound?'♪ Sound on':'♪ Sound off'});
+document.querySelector('#soundBtn').addEventListener('click',e=>{sound=!sound;e.currentTarget.textContent=sound?'♪ Sound on':'♪ Sound off';e.currentTarget.setAttribute('aria-pressed',String(sound));if(sound){unlockAudio();playTone(660,.13)}});
 document.querySelector('#helpBtn').addEventListener('click',()=>alert(`Move: A / D or left / right arrows\nJump: Space, W or up arrow\nToggle lantern: F\nCollect one star fragment in each level, then reach its beacon. Clear all ${levels.length} levels to win.`));
 loadLevel(0);showTitle();requestAnimationFrame(loop);

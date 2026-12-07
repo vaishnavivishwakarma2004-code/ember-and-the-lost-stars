@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ember-lost-stars-v1';
+const CACHE_NAME = 'ember-lost-stars-v2';
 const ASSETS = ['./', './index.html', './style.css', './game.js',
   './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
