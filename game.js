@@ -183,27 +183,57 @@ function draw(){let sx=shake?((Math.random()-.5)*shake):0;ctx.save();ctx.transla
     ctx.fillStyle='#cfd6e7';ctx.font='10px sans-serif';ctx.fillText('LANTERN',20,64);
     rounded(83,55,Math.max(35,viewWidth-105),8,4,'#37364d');
     rounded(83,55,Math.max(35,viewWidth-105)*player.energy/100,8,4,'#efbf79');
-    ctx.restore();requestAnimationFrame(loop);return;
+    ctx.restore();return;
   }
   rounded(21,20,205,49,12,'#0b102cbb');ctx.font='19px sans-serif';ctx.fillStyle='#ff9eaa';ctx.fillText('♥'.repeat(player.hearts),36,51);ctx.font='13px sans-serif';ctx.fillStyle='#d4d8e5';ctx.fillText('✦ '+player.frags+'/'+levels.length,143,49);
   rounded(236,20,147,49,12,'#0b102cbb');ctx.fillStyle='#cfd6e7';ctx.font='11px sans-serif';ctx.fillText('LANTERN',249,40);rounded(249,47,118,8,4,'#37364d');rounded(249,47,118*player.energy/100,8,4,'#efbf79');
   rounded(395,20,250,49,12,'#0b102cbb');ctx.fillStyle='#f2d5aa';ctx.font='11px sans-serif';ctx.fillText(`LEVEL ${levelIndex+1} / ${levels.length} · ${level.name.toUpperCase()}`,408,49);
   if(player.x>level.exit-170&&!fragments[0].taken){rounded(650,23,289,38,9,'#0b102cdd');ctx.fillStyle='#f5d49f';ctx.font='13px sans-serif';ctx.fillText('Find this level’s star fragment',663,47)}
-  ctx.restore();requestAnimationFrame(loop)}
-function loop(ts){const dt=(ts-last)/1000||0;last=ts;update(dt);drawFrame()}
+  ctx.restore()}
+const STEP=1/60;
+let accumulator=0;
+function loop(ts){
+  if(!last)last=ts;
+  accumulator+=Math.min((ts-last)/1000,.1);
+  last=ts;
+  let steps=0;
+  while(accumulator>=STEP&&steps<6){update(STEP);accumulator-=STEP;steps++}
+  if(steps===6)accumulator=0;
+  drawFrame();
+  requestAnimationFrame(loop);
+}
 function drawFrame(){drawScene()}
 // Keep the renderer separate from the animation loop for easy replay.
 const drawScene=draw;
 function toggleLantern(){if(state==='play'&&(player.energy>2||player.light)){player.light=!player.light;tone(player.light?530:270,.1)}}
 window.addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyF'&&!e.repeat)toggleLantern();keys[e.code]=true});
 window.addEventListener('keyup',e=>keys[e.code]=false);
-window.addEventListener('blur',()=>keys={});
+window.addEventListener('blur',()=>{keys={};last=0;accumulator=0});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){keys={};last=0;accumulator=0}});
 document.querySelectorAll('.touch-controls button').forEach(button=>{
   const key=button.dataset.key;
-  button.addEventListener('pointerdown',e=>{e.preventDefault();button.setPointerCapture(e.pointerId);if(key==='KeyF')toggleLantern();else keys[key]=true});
-  const release=()=>{if(key!=='KeyF')keys[key]=false};
-  button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);
+  let activePointer=null;
+  button.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    if(activePointer!==null)return;
+    activePointer=e.pointerId;
+    button.setPointerCapture(e.pointerId);
+    button.blur();
+    button.classList.add('pressed');
+    if(key==='KeyF')toggleLantern();else keys[key]=true;
+  });
+  const release=e=>{
+    e.preventDefault();
+    if(e.pointerId!==activePointer)return;
+    activePointer=null;
+    button.classList.remove('pressed');
+    if(key!=='KeyF')keys[key]=false;
+  };
+  button.addEventListener('pointerup',release);
+  button.addEventListener('pointercancel',release);
   button.addEventListener('lostpointercapture',release);
+  for(const eventName of ['click','contextmenu','selectstart','dragstart'])
+    button.addEventListener(eventName,e=>e.preventDefault());
 });
 let installPrompt;
 const installBtn=document.querySelector('#installBtn');
